@@ -1,11 +1,12 @@
 
 """Emotion detection using IBM Watson NLP."""
 
+import json
 import requests
 
 
 def emotion_detector(text_to_analyse):
-    """Return the raw Watson NLP emotion prediction response."""
+    """Return emotion scores and the dominant emotion."""
 
     url = (
         "https://sn-watson-emotion.labs.skills.network/"
@@ -30,4 +31,26 @@ def emotion_detector(text_to_analyse):
         timeout=30
     )
 
-    return response.text
+    # Convert the raw JSON response into a Python dictionary.
+    formatted_response = json.loads(response.text)
+
+    # Extract the five emotion scores.
+    emotions = formatted_response["emotionPredictions"][0]["emotion"]
+
+    anger = emotions["anger"]
+    disgust = emotions["disgust"]
+    fear = emotions["fear"]
+    joy = emotions["joy"]
+    sadness = emotions["sadness"]
+
+    # Identify the emotion with the highest score.
+    dominant_emotion = max(emotions, key=emotions.get)
+
+    return {
+        "anger": anger,
+        "disgust": disgust,
+        "fear": fear,
+        "joy": joy,
+        "sadness": sadness,
+        "dominant_emotion": dominant_emotion
+    }
