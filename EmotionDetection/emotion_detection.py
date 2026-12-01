@@ -31,10 +31,19 @@ def emotion_detector(text_to_analyse):
         timeout=30
     )
 
-    # Convert the raw JSON response into a Python dictionary.
+    # Handle invalid input returned by Watson.
+    if response.status_code == 400:
+        return {
+            "anger": None,
+            "disgust": None,
+            "fear": None,
+            "joy": None,
+            "sadness": None,
+            "dominant_emotion": None
+        }
+
     formatted_response = json.loads(response.text)
 
-    # Extract the five emotion scores.
     emotions = formatted_response["emotionPredictions"][0]["emotion"]
 
     anger = emotions["anger"]
@@ -43,7 +52,6 @@ def emotion_detector(text_to_analyse):
     joy = emotions["joy"]
     sadness = emotions["sadness"]
 
-    # Identify the emotion with the highest score.
     dominant_emotion = max(emotions, key=emotions.get)
 
     return {
